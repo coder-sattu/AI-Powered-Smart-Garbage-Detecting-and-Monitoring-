@@ -1,0 +1,2 @@
+cd "d:\RIT-Project-main 2\django_backend"
+python manage.py runserver 8000

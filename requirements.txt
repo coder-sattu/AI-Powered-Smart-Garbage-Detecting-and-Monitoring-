@@ -1,0 +1,7 @@
+ultralytics
+flask
+opencv-python
+psycopg2-binary
+flask-cors
+groq
+python-dotenv

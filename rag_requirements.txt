@@ -1,0 +1,14 @@
+# RAG Chatbot Dependencies
+# Install these to enable the RAG chatbot functionality
+
+langchain>=0.1.0
+langchain-community>=0.0.20
+langchain-huggingface>=0.0.3
+langchain-groq>=0.1.0
+faiss-cpu>=1.7.4
+python-dotenv>=1.0.0
+pypdf>=3.17.0
+sentence-transformers>=2.2.2
+
+# Installation command:
+# pip install -r rag_requirements.txt

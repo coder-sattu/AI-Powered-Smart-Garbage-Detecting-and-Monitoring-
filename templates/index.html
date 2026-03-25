@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Smart Garbage Detection</title>
+
+<style>
+body{
+background:black;
+color:white;
+text-align:center;
+font-family:Arial;
+}
+
+#video{
+border:4px solid white;
+border-radius:10px;
+}
+
+#alert{
+font-size:30px;
+color:red;
+margin-top:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Smart Garbage Detection</h1>
+
+<video id="video" width="640" height="480" autoplay></video>
+
+<img id="output" width="640">
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+<div id="alert"></div>
+
+<script>
+
+const video = document.getElementById("video")
+const canvas = document.getElementById("canvas")
+const ctx = canvas.getContext("2d")
+const output = document.getElementById("output")
+const alert = document.getElementById("alert")
+
+let videoReady = false
+
+navigator.mediaDevices.getUserMedia({video:true})
+.then(stream=>{
+    video.srcObject = stream
+    video.onloadedmetadata = () => {
+        videoReady = true
+        console.log("Video ready")
+    }
+})
+.catch(err => {
+    console.error("Camera access error:", err)
+    alert.innerHTML = "⚠ Camera access denied or not available"
+})
+
+async function detect(){
+    // Check if video is ready
+    if (!videoReady || video.videoWidth === 0 || video.videoHeight === 0) {
+        console.log("Video not ready yet")
+        return
+    }
+    
+    try {
+        canvas.width = video.videoWidth
+        canvas.height = video.videoHeight
+
+        ctx.drawImage(video,0,0)
+
+        const image = canvas.toDataURL("image/jpeg")
+        
+        if (!image || image === "data:,") {
+            console.log("Invalid image data")
+            return
+        }
+
+        console.log("Sending detection request...")
+        
+        const res = await fetch("/detect",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({image:image})
+        })
+
+        if (!res.ok) {
+            const errorText = await res.text()
+            console.error("Detection error:", res.status, errorText)
+            return
+        }
+
+        const data = await res.json()
+        
+        if (data.image) {
+            output.src = "data:image/jpeg;base64," + data.image
+        }
+
+        if(data.status === "garbage"){
+            alert.innerHTML="⚠ Garbage Detected! (" + (data.detection_count || 1) + " objects)"
+        }
+        else{
+            alert.innerHTML=""
+        }
+        
+    } catch (error) {
+        console.error("Detection error:", error)
+    }
+}
+
+// Start detection loop with longer interval to avoid overwhelming the server
+setInterval(detect, 2000)
+
+</script>
+
+</body>
+
+</html>
